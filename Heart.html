@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Valentine Adventure Game</title>
+
+<style>
+
+body{
+background:black;
+color:white;
+font-family:monospace;
+text-align:center;
+padding:20px;
+}
+
+button{
+padding:10px 20px;
+font-size:16px;
+margin:10px;
+cursor:pointer;
+}
+
+input{
+padding:8px;
+font-size:16px;
+margin:10px;
+}
+
+#heart{
+white-space:pre;
+color:red;
+font-size:18px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Valentine Adventure Game</h1>
+
+<div id="game"></div>
+
+<script>
+
+const game = document.getElementById("game")
+
+function slowPrint(text, speed=30){
+    return new Promise(resolve=>{
+        let i=0
+        let p=document.createElement("p")
+        game.appendChild(p)
+
+        function type(){
+            if(i<text.length){
+                p.innerHTML+=text[i]
+                i++
+                setTimeout(type,speed)
+            }else{
+                resolve()
+            }
+        }
+        type()
+    })
+}
+
+function pause(ms){
+    return new Promise(resolve=>setTimeout(resolve,ms))
+}
+
+function showHeart(){
+
+let heart=document.createElement("pre")
+heart.id="heart"
+
+heart.textContent=`
+      **     **
+     ****** ******
+    **************
+    **************
+    ************
+    **********
+    ********
+    ******
+    ****
+    **
+`
+
+game.appendChild(heart)
+}
+
+function clearInput(){
+let old=document.querySelector("#userInput")
+let btn=document.querySelector("#submitBtn")
+if(old) old.remove()
+if(btn) btn.remove()
+}
+
+function askInput(question){
+
+return new Promise(resolve=>{
+
+let q=document.createElement("p")
+q.innerText=question
+game.appendChild(q)
+
+let input=document.createElement("input")
+input.id="userInput"
+game.appendChild(input)
+
+let btn=document.createElement("button")
+btn.innerText="Submit"
+btn.id="submitBtn"
+
+btn.onclick=()=>{
+let value=input.value
+clearInput()
+resolve(value)
+}
+
+game.appendChild(btn)
+
+})
+}
+
+async function levelOne(){
+
+await slowPrint("LEVEL 1 — Trust the Number")
+await slowPrint("Sometimes love begins with trusting your instincts.")
+await slowPrint("Guess the secret number between 1 and 10.")
+
+let secret=Math.floor(Math.random()*10)+1
+let attempts=0
+
+while(true){
+
+let guess=await askInput("Enter your guess:")
+guess=parseInt(guess)
+attempts++
+
+if(guess===secret){
+await slowPrint("Correct! Your instinct was right.")
+await slowPrint("You solved it in "+attempts+" attempts.")
+break
+}
+
+else if(guess<secret){
+await slowPrint("Too low. Trust a little more.")
+}
+
+else{
+await slowPrint("Too high. Try again.")
+}
+
+}
+
+await slowPrint("The first door opens.")
+await pause(2000)
+
+}
+
+async function levelTwo(){
+
+await slowPrint("LEVEL 2 — Understanding Love")
+await slowPrint("Answer these questions correctly.")
+
+let questions=[
+["Roses are red, violets are ____","blue"],
+["Which shape represents love?","heart"],
+["Valentine's Day is on which date? (number)","14"],
+["Which color is most associated with love?","red"]
+]
+
+let score=0
+
+for(let q of questions){
+
+let answer=await askInput(q[0])
+answer=answer.toLowerCase()
+
+if(answer.includes(q[1])){
+await slowPrint("Correct.")
+score++
+}else{
+await slowPrint("Not quite, but that's okay.")
+}
+
+}
+
+await slowPrint("Your score: "+score+"/"+questions.length)
+await slowPrint("Understanding opens the second door.")
+await pause(2000)
+
+}
+
+async function levelThree(){
+
+await slowPrint("LEVEL 3 — Memory Challenge")
+await slowPrint("Memorize the following pattern carefully.")
+
+let sequence=["<3","*","<3","*","<3","*"]
+
+await slowPrint("Sequence: "+sequence.join(" "))
+
+await pause(5000)
+
+game.innerHTML=""
+
+let user=await askInput("Type the sequence exactly (example: <3*<3*<3*):")
+
+let correct=sequence.join("")
+
+if(user===correct){
+await slowPrint("Perfect memory!")
+}else{
+await slowPrint("Not exactly correct, but effort matters.")
+}
+
+await slowPrint("The final door slowly opens...")
+showHeart()
+
+await pause(2000)
+
+}
+
+async function finalQuestion(){
+
+await slowPrint("Before the final message appears, there is one question.")
+
+let responses=[
+"Are you sure? Try again (Yes/No):",
+"Maybe that was a mistake... try again:",
+"My heart only understands YES... try again:",
+"Maybe reconsider... Yes or No:",
+"Let's try again... Yes or No:"
+]
+
+while(true){
+
+let ans=await askInput("Will you be my Valentine? (Yes/No):")
+ans=ans.toLowerCase()
+
+if(ans==="yes"){
+await slowPrint("You said YES.")
+showHeart()
+break
+}
+
+else if(ans==="no"){
+
+let again=await askInput(responses[Math.floor(Math.random()*responses.length)])
+again=again.toLowerCase()
+
+if(again==="yes"){
+await slowPrint("I knew it.")
+showHeart()
+break
+}
+
+}
+
+else{
+await slowPrint("Please answer with Yes or No.")
+}
+
+}
+
+}
+
+async function finalMessage(){
+
+await slowPrint("Unlocking your Valentine message...",40)
+await pause(2000)
+
+let message=`Happy Valentine’s Day.
+
+I just want to take a moment to remind you how incredibly special you are to me.
+Out of all the people in the world, having you in my life feels like the most beautiful coincidence.
+
+You are not just someone important to me—you are someone who makes my days brighter just by existing.
+
+The way you smile, the way you talk, the way you care about the little things…
+it all makes you truly unique.
+
+Thank you for being exactly who you are.
+
+Happy Valentine’s Day.`
+
+let lines=message.split("\n")
+
+for(let l of lines){
+await slowPrint(l,20)
+}
+
+showHeart()
+
+await slowPrint("Thank you for playing this Valentine's adventure.")
+
+}
+
+async function startGame(){
+
+await slowPrint("Welcome to the Valentine Adventure Game.")
+await slowPrint("A small journey with a special message at the end.")
+await slowPrint("To unlock the message, complete the three levels.")
+
+await askInput("Press ENTER to begin")
+
+await levelOne()
+await levelTwo()
+await levelThree()
+await finalQuestion()
+await finalMessage()
+
+}
+
+startGame()
+
+</script>
+
+</body>
+</html>
